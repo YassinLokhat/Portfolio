@@ -22,7 +22,7 @@ export const home = {
       imageAlt: 'Yassin Lokhat in a suit, an origami rose on his lapel',
       location: 'Madagascar',
       roles: ['Technical Lead .NET', 'Part-time lecturer', 'Paper artist', 'Ginger beer brewer'],
-      lede: 'I build software, teach, fold paper and brew ginger beer. Four workbenches, one same demand for precision.',
+      lede: 'I build software, teach, fold paper and brew ginger beer. Four workbenches, the same demand for precision.',
       discover: 'Discover my work →',
       contact: 'Get in touch',
     },
