@@ -24,3 +24,7 @@ npm run preview  # serves dist/ to check the build
 | `public/` | Files served as-is: images, CSS, JS, fonts, PDF résumés, `robots.txt`, `sitemap.xml`. |
 
 Internal links stay relative so the site also works under a sub-path, such as PR previews.
+
+## Deployment
+
+GitHub Actions builds the site and publishes `dist/` on the `gh-pages` branch: on every push to `master` (production), and under `pr-preview/pr-<number>/` for each pull request.
