@@ -26,7 +26,7 @@ npm run preview  # serves dist/ to check the build
 | `src/data/*.json` | Project, gallery and slide data, read by the pages at build time; `src/data/fr/` holds the French version. |
 | `src/lib/` | Helpers: page URLs, `**bold**` text in the data, slide lists. |
 | `src/styles/global.css` | Styles of the whole site. |
-| `public/` | Files served as-is: images, CSS, JS, fonts, PDF résumés, `robots.txt`, `sitemap.xml`. |
+| `public/` | Files served as-is: images, PDF résumés, the Upsilon Ecosystem documentation and downloads, `robots.txt`, `sitemap.xml`. Images are WebP; each page keeps a JPEG copy of its header image for social sharing, since not every network reads WebP. |
 
 Internal links stay relative so the site also works under a sub-path, such as PR previews.
 

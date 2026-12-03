@@ -18,7 +18,9 @@ interface Props {
 const { lang } = Astro.props;
 const t = home[lang];
 const root = rootPrefix(lang);
-const heroImage = 'images/header-background.jpg';
+const heroImage = 'images/header-background.webp';
+// Social networks do not all read WebP: the sharing image stays a JPEG.
+const shareImage = 'images/header-background.jpg';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -28,7 +30,7 @@ const jsonLd = {
       '@type': 'Person',
       name: 'Yassin Lokhat',
       url: SITE_URL,
-      image: `${SITE_URL}${heroImage}`,
+      image: `${SITE_URL}${shareImage}`,
       email: `mailto:${contact.email}`,
       jobTitle: 'Technical Lead',
       worksFor: { '@type': 'Organization', name: 'Astek Group' },
@@ -51,7 +53,7 @@ const links = [
   path=""
   title={t.meta.title}
   description={t.meta.description}
-  ogImage={heroImage}
+  ogImage={shareImage}
   jsonLd={jsonLd}
   preloadImage={heroImage}
 >

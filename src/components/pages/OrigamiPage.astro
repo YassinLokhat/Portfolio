@@ -25,7 +25,9 @@ const path = 'origami.html';
 const data = lang === 'fr' ? fr : en;
 const slides = expandSlides(data.slides as SlideRange);
 const highlights = data.highlights as Slide[];
-const heroImage = 'images/origami/banner.jpg';
+const heroImage = 'images/origami/banner.webp';
+// Social networks do not all read WebP: the sharing image stays a JPEG.
+const shareImage = 'images/origami/banner.jpg';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -49,7 +51,7 @@ const links = [
   path={path}
   title={t.meta.title}
   description={t.meta.description}
-  ogImage={heroImage}
+  ogImage={shareImage}
   jsonLd={jsonLd}
   preloadImage={heroImage}
 >
@@ -87,7 +89,7 @@ const links = [
       <SectionHead number={3} title={t.neko.title} />
       <div class="split reveal">
         <div class="logo-tile">
-          <img src={`${root}images/origami/neko-logo.png`} alt={t.neko.logoAlt} width="400" height="430" loading="lazy" decoding="async" />
+          <img src={`${root}images/origami/neko-logo.webp`} alt={t.neko.logoAlt} width="400" height="430" loading="lazy" decoding="async" />
         </div>
         <div class="prose">
           {t.neko.paragraphs.map((paragraph) => <p>{paragraph}</p>)}

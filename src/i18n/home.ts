@@ -31,7 +31,7 @@ export const home = {
           title: 'Over ten years building .NET tools that truly help.',
           text: 'Technical Lead at Astek Group: native desktop applications, process improvement and team mentoring. Technical reviewer for BPB Publications.',
           link: { href: 'development.html', label: 'See the projects →' },
-          image: { src: 'images/details-background.jpg', alt: 'Yassin Lokhat at his workstation' },
+          image: { src: 'images/details-background.webp', alt: 'Yassin Lokhat at his workstation' },
         },
         {
           label: 'Teaching',
@@ -43,7 +43,7 @@ export const home = {
           title: 'From a 2 cm rose to a 1,268-piece peacock.',
           text: 'Dozens of models in every size and style, where creativity meets precision.',
           link: { href: 'origami.html', label: 'See the gallery →' },
-          image: { src: 'images/origami/banner.jpg', alt: 'Origami rose held out towards the camera' },
+          image: { src: 'images/origami/banner.webp', alt: 'Origami rose held out towards the camera' },
         },
         {
           label: 'Ginger beer',
@@ -51,7 +51,7 @@ export const home = {
           text: 'A bold and refreshing handcrafted ginger beer, brewed in small batches with locally sourced ingredients.',
           link: { href: 'gingerbeer.html', label: 'Discover The Minty Cat →' },
           image: {
-            src: 'images/gingerbeer/slides/gingerbeer-01.jpg',
+            src: 'images/gingerbeer/slides/gingerbeer-01.webp',
             alt: 'A bottle of The Minty Cat ginger beer next to a filled glass',
           },
         },
@@ -108,7 +108,7 @@ export const home = {
           title: 'Plus de dix ans à construire des outils .NET qui servent vraiment.',
           text: "Technical Lead chez Astek Group : applications desktop natives, amélioration des processus, mentorat d'équipe. Relecteur technique pour BPB Publications.",
           link: { href: 'development.html', label: 'Voir les projets →' },
-          image: { src: 'images/details-background.jpg', alt: 'Yassin Lokhat à son poste de travail' },
+          image: { src: 'images/details-background.webp', alt: 'Yassin Lokhat à son poste de travail' },
         },
         {
           label: 'Enseignement',
@@ -120,7 +120,7 @@ export const home = {
           title: "D'une rose de 2 cm à un paon de 1 268 pièces.",
           text: 'Des dizaines de modèles, de toutes tailles et de tous styles, où la créativité rencontre la précision.',
           link: { href: 'origami.html', label: 'Voir la galerie →' },
-          image: { src: 'images/origami/banner.jpg', alt: "Rose en origami tendue vers l'objectif" },
+          image: { src: 'images/origami/banner.webp', alt: "Rose en origami tendue vers l'objectif" },
         },
         {
           label: 'Ginger beer',
@@ -128,7 +128,7 @@ export const home = {
           text: 'Un ginger beer artisanal, franc et rafraîchissant, préparé en petites séries avec des ingrédients choisis localement.',
           link: { href: 'gingerbeer.html', label: 'Découvrir The Minty Cat →' },
           image: {
-            src: 'images/gingerbeer/slides/gingerbeer-01.jpg',
+            src: 'images/gingerbeer/slides/gingerbeer-01.webp',
             alt: 'Bouteille de ginger beer The Minty Cat et un verre servi',
           },
         },

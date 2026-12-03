@@ -23,7 +23,9 @@ const u = ui[lang];
 const root = rootPrefix(lang);
 const path = 'gingerbeer.html';
 const slides = (lang === 'fr' ? fr : en).slides as Slide[];
-const heroImage = 'images/gingerbeer/slides/gingerbeer-01.jpg';
+const heroImage = 'images/gingerbeer/slides/gingerbeer-01.webp';
+// Social networks do not all read WebP: the sharing image stays a JPEG.
+const shareImage = 'images/gingerbeer/slides/gingerbeer-01.jpg';
 const photos = t.process.photos.map((photo) => ({ ...photo, src: `${root}${photo.src}` }));
 
 const jsonLd = {
@@ -49,7 +51,7 @@ const links = [
   path={path}
   title={t.meta.title}
   description={t.meta.description}
-  ogImage={heroImage}
+  ogImage={shareImage}
   jsonLd={jsonLd}
   preloadImage={heroImage}
 >
@@ -82,7 +84,7 @@ const links = [
         </div>
         <img
           class="logo-blend"
-          src={`${root}images/gingerbeer/TheMintyCat_logo.png`}
+          src={`${root}images/gingerbeer/TheMintyCat_logo.webp`}
           alt={t.story.logoAlt}
           width="500"
           height="500"

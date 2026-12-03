@@ -42,7 +42,9 @@ const u = ui[lang];
 const root = rootPrefix(lang);
 const path = 'development.html';
 const projects = (lang === 'fr' ? fr : en).projects as Project[];
-const heroImage = 'images/development/banner.jpg';
+const heroImage = 'images/development/banner.webp';
+// Social networks do not all read WebP: the sharing image stays a JPEG.
+const shareImage = 'images/development/banner.jpg';
 
 const escape = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -85,7 +87,7 @@ const links = [
   path={path}
   title={t.meta.title}
   description={t.meta.description}
-  ogImage={heroImage}
+  ogImage={shareImage}
   jsonLd={jsonLd}
   preloadImage={heroImage}
 >
@@ -113,7 +115,7 @@ const links = [
       <SectionHead number={1} title={t.upsilon.title} />
       <figure class="wide-figure reveal">
         <img
-          src={`${root}images/development/project-details-small.jpg`}
+          src={`${root}images/development/project-details-small.webp`}
           alt={t.upsilon.imageAlt}
           width="1680"
           height="1002"
