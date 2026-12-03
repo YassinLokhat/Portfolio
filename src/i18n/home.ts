@@ -7,16 +7,12 @@ export const home = {
     meta: {
       title: "Yassin Lokhat's Portfolio",
       description: 'Software engineer, part-time lecturer, ginger beer brewer and paper artist.',
-      ogLocale: 'en_US',
-      ogLocaleAlternate: 'fr_FR',
     },
     nav: {
       facets: 'Facets',
       projects: 'Projects',
       career: 'Career',
       contact: 'Contact',
-      language: 'Language',
-      skip: 'Skip to main content',
     },
     hero: {
       imageAlt: 'Yassin Lokhat in a suit, an origami rose on his lapel',
@@ -88,16 +84,12 @@ export const home = {
     meta: {
       title: 'Portfolio de Yassin Lokhat',
       description: 'Ingénieur logiciel, enseignant à temps partiel, brasseur de ginger beer et artiste origami.',
-      ogLocale: 'fr_FR',
-      ogLocaleAlternate: 'en_US',
     },
     nav: {
       facets: 'Facettes',
       projects: 'Projets',
       career: 'Parcours',
       contact: 'Contact',
-      language: 'Langue',
-      skip: 'Aller au contenu principal',
     },
     hero: {
       imageAlt: 'Yassin Lokhat en costume, une rose en origami à la boutonnière',

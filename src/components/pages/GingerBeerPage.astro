@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteNav from '../site/SiteNav.astro';
+import SiteFooter from '../site/SiteFooter.astro';
+import PageHero from '../site/PageHero.astro';
+import SectionHead from '../site/SectionHead.astro';
+import Gallery from '../site/Gallery.astro';
+import type { Locale } from '../../i18n/home';
+import { gingerbeer, mintyCatContact } from '../../i18n/gingerbeer';
+import { ui } from '../../i18n/ui';
+import { pageUrl, rootPrefix } from '../../lib/site';
+import type { Slide } from '../../lib/slides';
+import en from '../../data/gingerbeer.json';
+import fr from '../../data/fr/gingerbeer.json';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = gingerbeer[lang];
+const u = ui[lang];
+const root = rootPrefix(lang);
+const path = 'gingerbeer.html';
+const slides = (lang === 'fr' ? fr : en).slides as Slide[];
+const heroImage = 'images/gingerbeer/slides/gingerbeer-01.jpg';
+const photos = t.process.photos.map((photo) => ({ ...photo, src: `${root}${photo.src}` }));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: t.meta.pageName,
+  url: pageUrl(lang, path),
+  ...(lang === 'fr' ? { inLanguage: 'fr' } : {}),
+  description: t.meta.pageDescription,
+  isPartOf: { '@type': 'WebSite', name: u.siteName, url: pageUrl(lang, '') },
+};
+
+const links = [
+  { href: './', label: u.home },
+  { href: '#product-versions', label: t.nav.versions },
+  { href: '#process', label: t.nav.process },
+  { href: '#arguments', label: t.nav.arguments },
+  { href: '#contact', label: t.nav.contact },
+];
+---
+<BaseLayout
+  lang={lang}
+  path={path}
+  title={t.meta.title}
+  description={t.meta.description}
+  ogImage={heroImage}
+  jsonLd={jsonLd}
+  preloadImage={heroImage}
+>
+  <SiteNav lang={lang} path={path} links={links} logoHref="./" skipTarget="story" />
+  <PageHero
+    id="intro"
+    image={`${root}${heroImage}`}
+    imageAlt={t.hero.imageAlt}
+    kicker={t.hero.kicker}
+    title={t.hero.title}
+    tagline={t.hero.tagline}
+    focus="50% 42%"
+  >
+    <a class="btn primary" href="#contact">{t.hero.order} →</a>
+    <a class="btn" href="#product-versions">{t.nav.versions} ↓</a>
+  </PageHero>
+
+  <main>
+    <section id="story">
+      <SectionHead number={1} title={t.story.title} />
+      <div class="split reveal">
+        <div class="prose">
+          <p set:html={t.story.beforeHtml} />
+          <ul class="name-split">
+            {t.story.parts.map((part, index) => (
+              <li><span class:list={{ malao: index === 1 }}>{part.word}</span><small>= {part.meaning}</small></li>
+            ))}
+          </ul>
+          <p set:html={t.story.afterHtml} />
+        </div>
+        <img
+          class="logo-blend"
+          src={`${root}images/gingerbeer/TheMintyCat_logo.png`}
+          alt={t.story.logoAlt}
+          width="500"
+          height="500"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </section>
+
+    <section id="ingredients">
+      <SectionHead number={2} title={t.ingredients.title} />
+      <div class="prose reveal">
+        {t.ingredients.paragraphsHtml.map((paragraph, index) => (
+          <p class:list={{ 'lead-in': index === 1 }} set:html={paragraph} />
+        ))}
+      </div>
+      <Gallery lang={lang} items={slides} label={t.ingredients.galleryLabel} variant="portrait" />
+    </section>
+
+    <section id="product-versions">
+      <SectionHead number={3} title={t.versions.title} />
+      <div class="versions reveal">
+        {t.versions.items.map((version) => (
+          <article class="version">
+            <h3>{version.name}</h3>
+            <p>{version.text}</p>
+            <p class="composition-title">{t.versions.composition}</p>
+            <dl class="composition">
+              {version.composition.map(([ingredient, share]) => (
+                <div><dt>{ingredient}</dt><dd>{share}</dd></div>
+              ))}
+            </dl>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section id="process">
+      <SectionHead number={4} title={t.process.title} />
+      <ol class="points reveal" style="--cols:4">
+        {t.process.steps.map((step, index) => (
+          <li>
+            <span class="num">{String(index + 1).padStart(2, '0')}</span>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </li>
+        ))}
+      </ol>
+      <Gallery lang={lang} items={photos} label={t.process.photosLabel} variant="trio" />
+    </section>
+
+    <section id="arguments">
+      <SectionHead number={5} title={t.arguments.title} intro={t.arguments.intro} />
+      <ul class="points reveal" style="--cols:4">
+        {t.arguments.items.map((item) => (
+          <li>
+            <span class="num">✓</span>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="contact" class="contact">
+      <SectionHead number={6} title={t.contact.title} intro={t.contact.text} />
+      <a class="big long reveal" href={mintyCatContact.mailto} aria-label={`${t.contact.email}: ${mintyCatContact.email}`}>
+        {mintyCatContact.email.split('@')[0]}@<wbr />{mintyCatContact.email.split('@')[1]}
+      </a>
+      <div class="row reveal">
+        <a href={mintyCatContact.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+        <a href={mintyCatContact.facebook} target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+        <a href="./">{u.back}</a>
+      </div>
+    </section>
+  </main>
+  <SiteFooter lang={lang} topTarget="intro">
+    {`© ${new Date().getFullYear()} ${t.footer.by} `}<a href="./">Yassin Lokhat</a>{`. ${t.footer.rights}`}
+  </SiteFooter>
+</BaseLayout>

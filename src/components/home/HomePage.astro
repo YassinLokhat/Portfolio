@@ -1,25 +1,61 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SiteNav from './SiteNav.astro';
+import SiteNav from '../site/SiteNav.astro';
+import SiteFooter from '../site/SiteFooter.astro';
 import Hero from './Hero.astro';
 import Facets from './Facets.astro';
 import Projects from './Projects.astro';
 import Career from './Career.astro';
 import Testimonials from './Testimonials.astro';
 import Contact from './Contact.astro';
-import SiteFooter from './SiteFooter.astro';
-import type { Locale } from '../../i18n/home';
+import { home, contact, type Locale } from '../../i18n/home';
+import { SITE_URL, pageUrl, rootPrefix } from '../../lib/site';
 
 interface Props {
   lang: Locale;
 }
 
 const { lang } = Astro.props;
-// Relative path to the site root from the generated page (index.html or fr/index.html).
-const root = lang === 'fr' ? '../' : './';
+const t = home[lang];
+const root = rootPrefix(lang);
+const heroImage = 'images/header-background.jpg';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: t.meta.title, url: pageUrl(lang, '') },
+    {
+      '@type': 'Person',
+      name: 'Yassin Lokhat',
+      url: SITE_URL,
+      image: `${SITE_URL}${heroImage}`,
+      email: `mailto:${contact.email}`,
+      jobTitle: 'Technical Lead',
+      worksFor: { '@type': 'Organization', name: 'Astek Group' },
+      sameAs: [contact.linkedin, contact.github],
+      knowsAbout: ['.NET', 'C#', 'Software engineering', 'Origami'],
+      description: t.meta.description,
+    },
+  ],
+};
+
+const links = [
+  { href: '#services', label: t.nav.facets },
+  { href: '#projects', label: t.nav.projects },
+  { href: '#career', label: t.nav.career },
+  { href: '#contact', label: t.nav.contact },
+];
 ---
-<BaseLayout lang={lang}>
-  <SiteNav lang={lang} />
+<BaseLayout
+  lang={lang}
+  path=""
+  title={t.meta.title}
+  description={t.meta.description}
+  ogImage={heroImage}
+  jsonLd={jsonLd}
+  preloadImage={heroImage}
+>
+  <SiteNav lang={lang} path="" links={links} logoHref="#header" skipTarget="services" />
   <Hero lang={lang} root={root} />
   <main>
     <Facets lang={lang} root={root} />
@@ -29,19 +65,4 @@ const root = lang === 'fr' ? '../' : './';
     <Contact lang={lang} />
   </main>
   <SiteFooter lang={lang} />
-
-  <script>
-    // Reveals sections as they scroll into view.
-    const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in');
-            observer.unobserve(entry.target);
-          }
-        }),
-      { threshold: 0.15 },
-    );
-    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
-  </script>
 </BaseLayout>

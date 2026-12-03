@@ -1,65 +1,55 @@
 ---
 import '../styles/global.css';
-import { home, contact, type Locale } from '../i18n/home';
+import type { Locale } from '../i18n/home';
+import { ui } from '../i18n/ui';
+import { SITE_URL, pageUrl, rootPrefix } from '../lib/site';
 
 interface Props {
   lang: Locale;
+  /** Page path from the site root of its language: '' for the homepage, 'origami.html'… */
+  path: string;
+  title: string;
+  description: string;
+  /** Sharing image, from the site root (e.g. 'images/origami/banner.jpg'). */
+  ogImage: string;
+  jsonLd: Record<string, unknown>;
+  /** Image to fetch first (the hero), from the site root. */
+  preloadImage?: string;
 }
 
-const { lang } = Astro.props;
-const t = home[lang].meta;
-const site = 'https://yassinlokhat.com/';
-const url = lang === 'fr' ? `${site}fr/` : site;
-const ogImage = `${site}images/header-background.jpg`;
+const { lang, path, title, description, ogImage, jsonLd, preloadImage } = Astro.props;
+const url = pageUrl(lang, path);
+const image = `${SITE_URL}${ogImage}`;
 // Relative prefix to the site root: keeps every asset link working under PR-preview sub-paths.
-const root = lang === 'fr' ? '../' : './';
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    { '@type': 'WebSite', name: home.en.meta.title, url: site },
-    {
-      '@type': 'Person',
-      name: 'Yassin Lokhat',
-      url: site,
-      image: ogImage,
-      email: `mailto:${contact.email}`,
-      jobTitle: 'Technical Lead',
-      worksFor: { '@type': 'Organization', name: 'Astek Group' },
-      sameAs: [contact.linkedin, contact.github],
-      knowsAbout: ['.NET', 'C#', 'Software engineering', 'Origami'],
-      description: t.description,
-    },
-  ],
-};
+const root = rootPrefix(lang);
 ---
 <!doctype html>
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{t.title}</title>
-    <meta name="description" content={t.description} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
     <meta name="author" content="Yassin Lokhat" />
     <meta name="theme-color" content="#0d0e10" />
 
-    <meta property="og:site_name" content={t.title} />
+    <meta property="og:site_name" content={ui[lang].siteName} />
     <meta property="og:url" content={url} />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={t.title} />
-    <meta property="og:description" content={t.description} />
-    <meta property="og:image" content={ogImage} />
-    <meta property="og:locale" content={t.ogLocale} />
-    <meta property="og:locale:alternate" content={t.ogLocaleAlternate} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'fr' ? 'en_US' : 'fr_FR'} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={t.title} />
-    <meta name="twitter:description" content={t.description} />
-    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
 
     <link rel="canonical" href={url} />
-    <link rel="alternate" hreflang="en" href={site} />
-    <link rel="alternate" hreflang="fr" href={`${site}fr/`} />
-    <link rel="alternate" hreflang="x-default" href={site} />
+    <link rel="alternate" hreflang="en" href={pageUrl('en', path)} />
+    <link rel="alternate" hreflang="fr" href={pageUrl('fr', path)} />
+    <link rel="alternate" hreflang="x-default" href={pageUrl('en', path)} />
     <link rel="icon" href={`${root}images/favicon.png`} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -68,13 +58,29 @@ const jsonLd = {
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="preload" as="image" href={`${root}images/header-background.jpg`} />
+    {preloadImage && <link rel="preload" as="image" href={`${root}${preloadImage}`} />}
 
-    <!-- Enables JS-only effects (reveal, carousel) without hiding content when JS is off. -->
+    <!-- Enables JS-only effects (reveal, carousel, lightbox) without hiding content when JS is off. -->
     <script is:inline>document.documentElement.classList.add('js');</script>
     <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
     <slot />
+
+    <script>
+      // Reveals sections as they scroll into view.
+      const observer = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in');
+              observer.unobserve(entry.target);
+            }
+          }),
+        // A margin rather than a ratio, so that sections taller than the screen are revealed too.
+        { rootMargin: '0px 0px -12% 0px' },
+      );
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    </script>
   </body>
 </html>

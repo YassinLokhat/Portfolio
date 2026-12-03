@@ -1,0 +1,102 @@
+---
+import type { Locale } from '../../i18n/home';
+import { ui } from '../../i18n/ui';
+import { richText } from '../../lib/text';
+import type { Slide } from '../../lib/slides';
+
+interface Props {
+  lang: Locale;
+  items: Slide[];
+  /** Accessible name of the gallery. */
+  label: string;
+  /**
+   * grid: many square thumbnails · shots: screenshots kept whole ·
+   * cards: a few large pictures · portrait: tall pictures · trio: one row of three tall pictures.
+   */
+  variant?: 'grid' | 'shots' | 'cards' | 'portrait' | 'trio';
+  /** Shows the captions under the pictures (they always appear in the viewer). */
+  showCaptions?: boolean;
+  id?: string;
+}
+
+const { lang, items, label, variant = 'grid', showCaptions = true, id } = Astro.props;
+const t = ui[lang].gallery;
+---
+<div class={`gallery gallery-${variant}`} data-gallery id={id}>
+  <ul aria-label={label}>
+    {items.map((item, index) => (
+      <li>
+        <a href={item.src} data-index={index} aria-label={`${t.enlarge}: ${item.alt ?? ''}`}>
+          <img src={item.src} alt={item.alt ?? ''} loading="lazy" decoding="async" />
+        </a>
+        {item.caption && (
+          <p class:list={['caption', { 'visually-hidden': !showCaptions }]} set:html={richText(item.caption)} />
+        )}
+      </li>
+    ))}
+  </ul>
+
+  <dialog class="lightbox" aria-label={label}>
+    <figure>
+      <img alt="" />
+      <figcaption></figcaption>
+    </figure>
+    <span class="lb-count mono" aria-hidden="true"></span>
+    <button type="button" class="lb-close" aria-label={t.close}>✕</button>
+    {items.length > 1 && (
+      <>
+        <button type="button" class="lb-prev" aria-label={t.previous}>←</button>
+        <button type="button" class="lb-next" aria-label={t.next}>→</button>
+      </>
+    )}
+  </dialog>
+</div>
+
+<script>
+  // Opens the pictures of a gallery in a viewer. Without JavaScript, each thumbnail links to its picture.
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+    const links = [...gallery.querySelectorAll<HTMLAnchorElement>('a[data-index]')];
+    const dialog = gallery.querySelector<HTMLDialogElement>('dialog');
+    if (!dialog || links.length === 0) return;
+
+    const image = dialog.querySelector('img')!;
+    const caption = dialog.querySelector('figcaption')!;
+    const count = dialog.querySelector('.lb-count')!;
+    let current = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (index: number) => {
+      current = (index + links.length) % links.length;
+      const link = links[current];
+      const thumb = link.querySelector('img');
+      const text = link.parentElement?.querySelector('.caption');
+      image.src = link.href;
+      image.alt = thumb?.alt ?? '';
+      caption.innerHTML = text?.innerHTML ?? '';
+      caption.hidden = !text;
+      count.textContent = `${current + 1} / ${links.length}`;
+    };
+
+    links.forEach((link, index) =>
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        opener = link;
+        show(index);
+        dialog.showModal();
+      }),
+    );
+
+    dialog.querySelector('.lb-close')?.addEventListener('click', () => dialog.close());
+    dialog.querySelector('.lb-prev')?.addEventListener('click', () => show(current - 1));
+    dialog.querySelector('.lb-next')?.addEventListener('click', () => show(current + 1));
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') show(current - 1);
+      if (event.key === 'ArrowRight') show(current + 1);
+    });
+    // A click on the dark backdrop (outside the picture and buttons) closes the viewer.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => opener?.focus());
+  });
+</script>

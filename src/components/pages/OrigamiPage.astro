@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteNav from '../site/SiteNav.astro';
+import SiteFooter from '../site/SiteFooter.astro';
+import PageHero from '../site/PageHero.astro';
+import SectionHead from '../site/SectionHead.astro';
+import Gallery from '../site/Gallery.astro';
+import type { Locale } from '../../i18n/home';
+import { origami } from '../../i18n/origami';
+import { ui } from '../../i18n/ui';
+import { pageUrl, rootPrefix } from '../../lib/site';
+import { expandSlides, type Slide, type SlideRange } from '../../lib/slides';
+import en from '../../data/origami.json';
+import fr from '../../data/fr/origami.json';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = origami[lang];
+const u = ui[lang];
+const root = rootPrefix(lang);
+const path = 'origami.html';
+const data = lang === 'fr' ? fr : en;
+const slides = expandSlides(data.slides as SlideRange);
+const highlights = data.highlights as Slide[];
+const heroImage = 'images/origami/banner.jpg';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: t.meta.pageName,
+  url: pageUrl(lang, path),
+  ...(lang === 'fr' ? { inLanguage: 'fr' } : {}),
+  description: t.meta.pageDescription,
+  isPartOf: { '@type': 'WebSite', name: u.siteName, url: pageUrl(lang, '') },
+};
+
+const links = [
+  { href: './', label: u.home },
+  { href: '#gallery', label: t.nav.gallery },
+  { href: '#highlight', label: t.nav.highlight },
+  { href: '#neko', label: t.nav.neko },
+];
+---
+<BaseLayout
+  lang={lang}
+  path={path}
+  title={t.meta.title}
+  description={t.meta.description}
+  ogImage={heroImage}
+  jsonLd={jsonLd}
+  preloadImage={heroImage}
+>
+  <SiteNav lang={lang} path={path} links={links} logoHref="./" skipTarget="intro" />
+  <PageHero
+    image={`${root}${heroImage}`}
+    imageAlt={t.hero.imageAlt}
+    kicker={t.hero.kicker}
+    title={t.hero.title}
+    lede={t.hero.lede}
+    focus="60% 40%"
+  >
+    <a class="btn primary" href="#gallery">{t.nav.gallery} ↓</a>
+    <a class="btn" href="#neko">Neko Club ↓</a>
+  </PageHero>
+
+  <main>
+    <section id="intro" class="intro">
+      <div class="prose reveal">
+        <p class="lead-in" set:html={t.introHtml} />
+      </div>
+    </section>
+
+    <section id="gallery">
+      <SectionHead number={1} title={t.gallery.title} intro={t.gallery.intro} />
+      <Gallery lang={lang} items={slides} label={t.gallery.label} variant="grid" />
+    </section>
+
+    <section id="highlight">
+      <SectionHead number={2} title={t.highlights.title} intro={t.highlights.intro} />
+      <Gallery lang={lang} items={highlights} label={t.highlights.label} variant="cards" />
+    </section>
+
+    <section id="neko">
+      <SectionHead number={3} title={t.neko.title} />
+      <div class="split reveal">
+        <div class="logo-tile">
+          <img src={`${root}images/origami/neko-logo.png`} alt={t.neko.logoAlt} width="400" height="430" loading="lazy" decoding="async" />
+        </div>
+        <div class="prose">
+          {t.neko.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          <a class="back" href="./">{u.back}</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <SiteFooter lang={lang} />
+</BaseLayout>

@@ -18,9 +18,14 @@ npm run preview  # serves dist/ to check the build
 | Path | Content |
 | --- | --- |
 | `src/pages/` | English pages; `src/pages/fr/` holds the French ones. Each page keeps its URL (`index.html`, `development.html`, `fr/…`). |
+| `src/layouts/BaseLayout.astro` | Page frame shared by every page: search and social tags, language alternates, fonts, scroll animations. |
+| `src/components/site/` | Blocks shared by every page: navigation, footer, page header, section title, photo gallery with its viewer. |
 | `src/components/home/` | Sections of the homepage, shared by both languages. |
-| `src/i18n/home.ts` | Homepage text, in English and French. |
-| `src/data/*.json` | Project, gallery and slide data. Read by the homepage at build time and published as `/data/*.json` for the scripts of the other pages. |
+| `src/components/pages/` | Development, Origami and Ginger beer pages, shared by both languages. |
+| `src/i18n/` | Text in English and French: `ui.ts` for the text shared by every page, then one file per page (`home.ts`, `development.ts`, `origami.ts`, `gingerbeer.ts`). |
+| `src/data/*.json` | Project, gallery and slide data, read by the pages at build time; `src/data/fr/` holds the French version. |
+| `src/lib/` | Helpers: page URLs, `**bold**` text in the data, slide lists. |
+| `src/styles/global.css` | Styles of the whole site. |
 | `public/` | Files served as-is: images, CSS, JS, fonts, PDF résumés, `robots.txt`, `sitemap.xml`. |
 
 Internal links stay relative so the site also works under a sub-path, such as PR previews.
