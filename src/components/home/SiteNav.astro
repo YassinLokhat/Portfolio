@@ -1,0 +1,33 @@
+---
+import { home, type Locale } from '../../i18n/home';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].nav;
+const other = lang === 'fr' ? { href: '../', label: 'EN', lang: 'en' } : { href: './fr/', label: 'FR', lang: 'fr' };
+---
+<a class="skip" href="#services">{t.skip}</a>
+<nav id="nav">
+  <a class="logo" href="#header">yassin<span>.</span>lokhat</a>
+  <ul>
+    <li><a href="#services">{t.facets}</a></li>
+    <li><a href="#projects">{t.projects}</a></li>
+    <li><a href="#career">{t.career}</a></li>
+    <li><a href="#contact">{t.contact}</a></li>
+  </ul>
+  <span class="lang" aria-label={t.language}>
+    {lang === 'en' ? <b aria-current="page">EN</b> : <a href={other.href} hreflang={other.lang} lang={other.lang}>{other.label}</a>}
+    {' / '}
+    {lang === 'fr' ? <b aria-current="page">FR</b> : <a href={other.href} hreflang={other.lang} lang={other.lang}>{other.label}</a>}
+  </span>
+</nav>
+
+<script>
+  const nav = document.getElementById('nav');
+  const update = () => nav?.classList.toggle('scrolled', window.scrollY > 40);
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+</script>

@@ -1,0 +1,69 @@
+---
+import { home, testimonials, type Locale } from '../../i18n/home';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].testimonials;
+---
+<section id="testimonials">
+  <div class="sec-head reveal"><span class="mono">04</span><h2>{t.title}</h2></div>
+  <div class="quote reveal" data-carousel>
+    {testimonials.map((item) => (
+      <figure>
+        <blockquote lang={item.lang}>{item.quote}</blockquote>
+        <figcaption>
+          <cite>
+            <b><a href={item.href} target="_blank" rel="noopener noreferrer">{item.author}</a></b>
+            <span>{item.role}</span>
+          </cite>
+        </figcaption>
+      </figure>
+    ))}
+    <div class="dots" aria-label={t.label}>
+      {testimonials.map((item) => (
+        <button type="button" aria-label={`${t.from} ${item.author}`}></button>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  // Shows one testimonial at a time; all of them stay visible when JavaScript is off.
+  const root = document.querySelector<HTMLElement>('[data-carousel]');
+  if (root) {
+    const slides = [...root.querySelectorAll<HTMLElement>('figure')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('.dots button')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+    let timer: number | undefined;
+
+    const render = () =>
+      slides.forEach((slide, k) => {
+        slide.hidden = k !== current;
+        dots[k]?.setAttribute('aria-current', String(k === current));
+      });
+
+    const show = (next: number) => {
+      if (next === current) return;
+      const active = slides[current];
+      active.classList.add('fading');
+      setTimeout(() => {
+        active.classList.remove('fading');
+        current = next;
+        render();
+      }, reduce ? 0 : 350);
+    };
+
+    dots.forEach((dot, k) =>
+      dot.addEventListener('click', () => {
+        window.clearInterval(timer);
+        show(k);
+      }),
+    );
+    render();
+    if (!reduce) timer = window.setInterval(() => show((current + 1) % slides.length), 7000);
+  }
+</script>

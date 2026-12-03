@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteNav from './SiteNav.astro';
+import Hero from './Hero.astro';
+import Facets from './Facets.astro';
+import Projects from './Projects.astro';
+import Career from './Career.astro';
+import Testimonials from './Testimonials.astro';
+import Contact from './Contact.astro';
+import SiteFooter from './SiteFooter.astro';
+import type { Locale } from '../../i18n/home';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+// Relative path to the site root from the generated page (index.html or fr/index.html).
+const root = lang === 'fr' ? '../' : './';
+---
+<BaseLayout lang={lang}>
+  <SiteNav lang={lang} />
+  <Hero lang={lang} root={root} />
+  <main>
+    <Facets lang={lang} root={root} />
+    <Projects lang={lang} />
+    <Career lang={lang} root={root} />
+    <Testimonials lang={lang} />
+    <Contact lang={lang} />
+  </main>
+  <SiteFooter lang={lang} />
+
+  <script>
+    // Reveals sections as they scroll into view.
+    const observer = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            observer.unobserve(entry.target);
+          }
+        }),
+      { threshold: 0.15 },
+    );
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+  </script>
+</BaseLayout>

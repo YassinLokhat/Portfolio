@@ -1,0 +1,13 @@
+---
+import type { Locale } from '../../i18n/home';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+<footer class="foot">
+  <span>© {new Date().getFullYear()} Yassin Lokhat</span>
+  <a href="#header" aria-label={lang === 'fr' ? 'Retour en haut' : 'Back to top'}>↑</a>
+</footer>

@@ -1,0 +1,80 @@
+---
+import '../styles/global.css';
+import { home, contact, type Locale } from '../i18n/home';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].meta;
+const site = 'https://yassinlokhat.com/';
+const url = lang === 'fr' ? `${site}fr/` : site;
+const ogImage = `${site}images/header-background.jpg`;
+// Relative prefix to the site root: keeps every asset link working under PR-preview sub-paths.
+const root = lang === 'fr' ? '../' : './';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: home.en.meta.title, url: site },
+    {
+      '@type': 'Person',
+      name: 'Yassin Lokhat',
+      url: site,
+      image: ogImage,
+      email: `mailto:${contact.email}`,
+      jobTitle: 'Technical Lead',
+      worksFor: { '@type': 'Organization', name: 'Astek Group' },
+      sameAs: [contact.linkedin, contact.github],
+      knowsAbout: ['.NET', 'C#', 'Software engineering', 'Origami'],
+      description: t.description,
+    },
+  ],
+};
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <meta name="author" content="Yassin Lokhat" />
+    <meta name="theme-color" content="#0d0e10" />
+
+    <meta property="og:site_name" content={t.title} />
+    <meta property="og:url" content={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={t.ogLocale} />
+    <meta property="og:locale:alternate" content={t.ogLocaleAlternate} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={t.title} />
+    <meta name="twitter:description" content={t.description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="canonical" href={url} />
+    <link rel="alternate" hreflang="en" href={site} />
+    <link rel="alternate" hreflang="fr" href={`${site}fr/`} />
+    <link rel="alternate" hreflang="x-default" href={site} />
+    <link rel="icon" href={`${root}images/favicon.png`} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preload" as="image" href={`${root}images/header-background.jpg`} />
+
+    <!-- Enables JS-only effects (reveal, carousel) without hiding content when JS is off. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

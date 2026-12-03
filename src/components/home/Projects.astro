@@ -1,0 +1,45 @@
+---
+import { home, type Locale } from '../../i18n/home';
+import en from '../../data/development.json';
+import fr from '../../data/fr/development.json';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].projects;
+const data = lang === 'fr' ? fr : en;
+
+type Project = (typeof en.projects)[number] & {
+  downloads?: { label: string; href: string }[];
+  source?: { label: string; href: string };
+};
+
+// Keeps the first sentence of the JSON description, without its **bold** markers.
+const summary = (text: string) => {
+  const plain = text.replace(/\*\*(.+?)\*\*/g, '$1');
+  const end = plain.search(/\.\s/);
+  return end > 0 ? plain.slice(0, end + 1) : plain;
+};
+const shortName = (name: string) => name.replace(/^Upsilon\.Apps\.(Tools\.)?/, '');
+const projects = data.projects as Project[];
+---
+<section id="projects">
+  <div class="sec-head reveal"><span class="mono">02</span><h2>{t.title}</h2><p>{t.intro}</p></div>
+  <ul class="projects reveal">
+    {projects.map((p, index) => (
+      <li>
+        <span class="n">{String(index + 1).padStart(3, '0')}</span>
+        <h3 class="h4">{shortName(p.name)}</h3>
+        <p>{summary(p.description)}</p>
+        <span class="links">
+          {p.source && <a href={p.source.href} target="_blank" rel="noopener noreferrer">{t.source}</a>}
+          {p.downloads?.[0] && <a href={p.downloads[0].href} target="_blank" rel="noopener noreferrer">{t.download}</a>}
+          <a href={`./development.html#${p.id}`}>{t.details}</a>
+        </span>
+        {p.image && <img class="peek" src={p.image} alt="" loading="lazy" decoding="async" />}
+      </li>
+    ))}
+  </ul>
+</section>
