@@ -1,12 +1,19 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 export interface Slide {
   src: string;
   alt?: string;
   caption?: string;
+  /** Larger copy of the picture, opened by the photo viewer instead of src when the file exists. */
+  large?: string;
 }
 
-/** Numbered files such as origami-01.jpg … origami-75.jpg, as written in src/data. */
+/** Numbered files such as origami-01.webp … origami-75.webp, as written in src/data. */
 export interface SlideRange {
   directory?: string;
+  /** Folder of the larger copies, named like the slides; the slides without one keep their own picture. */
+  largeDirectory?: string;
   prefix?: string;
   extension?: string;
   from?: number;
@@ -30,10 +37,17 @@ export function expandSlides(slides: readonly Slide[] | SlideRange | undefined):
 
   for (let n = from; n <= to; n++) {
     const num = pad > 0 ? String(n).padStart(pad, '0') : String(n);
+    const file = `${range.prefix ?? ''}${num}${range.extension ?? ''}`;
     items.push({
-      src: `${range.directory ?? ''}${range.prefix ?? ''}${num}${range.extension ?? ''}`,
+      src: `${range.directory ?? ''}${file}`,
       alt: (range.alt ?? '').replace(/\{n\}/g, String(n)).replace(/\{total\}/g, String(total)),
+      ...(range.largeDirectory ? { large: `${range.largeDirectory}${file}` } : {}),
     });
   }
   return items;
+}
+
+/** True when a page-relative path such as './images/a.webp' or '../images/a.webp' names a file of public/. */
+export function inPublic(path: string): boolean {
+  return existsSync(join(process.cwd(), 'public', path.replace(/^(\.\.?\/)+/, '')));
 }

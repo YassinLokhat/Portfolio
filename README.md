@@ -23,7 +23,7 @@ npm run preview  # serves dist/ to check the build
 | `src/components/home/` | Sections of the homepage, shared by both languages. |
 | `src/components/pages/` | Development, Origami and Ginger beer pages, shared by both languages. |
 | `src/i18n/` | Text in English and French: `ui.ts` for the text shared by every page, then one file per page (`home.ts`, `development.ts`, `origami.ts`, `gingerbeer.ts`). |
-| `src/data/*.json` | Project, gallery and slide data, read by the pages at build time; `src/data/fr/` holds the French version. |
+| `src/data/*.json` | Project, gallery and slide data, read by the pages at build time; `src/data/fr/` holds the French version. A photo can have a larger copy (`large`, or `largeDirectory` for a numbered series, as in `origami.json`) that the photo viewer opens when the file exists. |
 | `src/lib/` | Helpers: page URLs, `**bold**` text in the data, slide lists. |
 | `src/styles/global.css` | Styles of the whole site. |
 | `public/` | Files served as-is: images, PDF résumés, the Upsilon Ecosystem documentation and downloads, `robots.txt`, `sitemap.xml`. Images are WebP; each page keeps a JPEG copy of its header image for social sharing, since not every network reads WebP. |

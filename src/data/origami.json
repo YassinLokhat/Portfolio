@@ -1,6 +1,7 @@
 {
   "slides": {
     "directory": "./images/origami/slides/",
+    "largeDirectory": "./images/origami/slides/large/",
     "prefix": "origami-",
     "extension": ".webp",
     "from": 1,
@@ -16,6 +17,7 @@
     },
     {
       "src": "./images/origami/magic-land.webp",
+      "large": "./images/origami/large/magic-land.webp",
       "alt": "Origami display for Magic Land",
       "caption": "For **Magic Land**"
     },

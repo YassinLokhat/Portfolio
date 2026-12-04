@@ -2,7 +2,7 @@
 import type { Locale } from '../../i18n/home';
 import { ui } from '../../i18n/ui';
 import { richText } from '../../lib/text';
-import type { Slide } from '../../lib/slides';
+import { inPublic, type Slide } from '../../lib/slides';
 
 interface Props {
   lang: Locale;
@@ -21,12 +21,14 @@ interface Props {
 
 const { lang, items, label, variant = 'grid', showCaptions = true, id } = Astro.props;
 const t = ui[lang].gallery;
+/** The link and the viewer open the larger copy of a picture when there is one. */
+const fullSize = (item: Slide) => (item.large && inPublic(item.large) ? item.large : item.src);
 ---
 <div class={`gallery gallery-${variant}`} data-gallery id={id}>
   <ul aria-label={label}>
     {items.map((item, index) => (
       <li>
-        <a href={item.src} data-index={index} aria-label={`${t.enlarge}: ${item.alt ?? ''}`}>
+        <a href={fullSize(item)} data-index={index} aria-label={`${t.enlarge}: ${item.alt ?? ''}`}>
           <img src={item.src} alt={item.alt ?? ''} loading="lazy" decoding="async" />
         </a>
         {item.caption && (
@@ -53,7 +55,7 @@ const t = ui[lang].gallery;
 </div>
 
 <script>
-  // Opens the pictures of a gallery in a viewer. Without JavaScript, each thumbnail links to its picture.
+  // Opens the pictures of a gallery in a viewer. Without JavaScript, each thumbnail links to its full-size picture.
   document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
     const links = [...gallery.querySelectorAll<HTMLAnchorElement>('a[data-index]')];
     const dialog = gallery.querySelector<HTMLDialogElement>('dialog');
@@ -75,6 +77,10 @@ const t = ui[lang].gallery;
       caption.innerHTML = text?.innerHTML ?? '';
       caption.hidden = !text;
       count.textContent = `${current + 1} / ${links.length}`;
+      // Loads the neighbouring pictures ahead, so the arrows show them at once.
+      [current + 1, current - 1].forEach((i) => {
+        new Image().src = links[(i + links.length) % links.length].href;
+      });
     };
 
     links.forEach((link, index) =>
