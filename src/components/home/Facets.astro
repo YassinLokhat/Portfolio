@@ -17,7 +17,14 @@ const s = home[lang].teachingSnippet;
     <article class="facet reveal">
       {'image' in item ? (
         <div class="facet-media">
-          <img src={`${root}${item.image.src}`} alt={item.image.alt} loading="lazy" decoding="async" />
+          {/* focus: the point of the photo kept in view when the frame crops it, e.g. '50% 0%' for the top */}
+          <img
+            src={`${root}${item.image.src}`}
+            alt={item.image.alt}
+            loading="lazy"
+            decoding="async"
+            style={'focus' in item.image ? `--focus:${item.image.focus}` : undefined}
+          />
         </div>
       ) : (
         <div class="facet-text-only" aria-hidden="true">

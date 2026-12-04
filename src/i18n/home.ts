@@ -31,7 +31,7 @@ export const home = {
           title: 'Over ten years building .NET tools that truly help.',
           text: 'Technical Lead at Astek Group: native desktop applications, process improvement and team mentoring. Technical reviewer for BPB Publications.',
           link: { href: 'development.html', label: 'See the projects →' },
-          image: { src: 'images/details-background.webp', alt: 'Yassin Lokhat at his workstation' },
+          image: { src: 'images/details-background.webp', alt: 'Yassin Lokhat at his workstation', focus: '50% 0%' },
         },
         {
           label: 'Teaching',
@@ -108,7 +108,7 @@ export const home = {
           title: 'Plus de dix ans à construire des outils .NET qui servent vraiment.',
           text: "Technical Lead chez Astek Group : applications desktop natives, amélioration des processus, mentorat d'équipe. Relecteur technique pour BPB Publications.",
           link: { href: 'development.html', label: 'Voir les projets →' },
-          image: { src: 'images/details-background.webp', alt: 'Yassin Lokhat à son poste de travail' },
+          image: { src: 'images/details-background.webp', alt: 'Yassin Lokhat à son poste de travail', focus: '50% 0%' },
         },
         {
           label: 'Enseignement',
