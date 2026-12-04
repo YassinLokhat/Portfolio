@@ -1,0 +1,22 @@
+---
+import { home, type Locale } from '../../i18n/home';
+
+interface Props {
+  lang: Locale;
+  root: string;
+}
+
+const { lang, root } = Astro.props;
+const t = home[lang].career;
+---
+<section id="career">
+  <div class="sec-head reveal">
+    <span class="mono">03</span><h2>{t.title}</h2>
+    <p><a class="resume" href={`${root}${t.resume.href}`} target="_blank">{t.resume.label}</a></p>
+  </div>
+  <ol class="timeline reveal">
+    {t.items.map((item) => (
+      <li><span class="y">{item.time}</span><h3 class="h5">{item.title}</h3><p>{item.text}</p></li>
+    ))}
+  </ol>
+</section>

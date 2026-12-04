@@ -1,0 +1,187 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteNav from '../site/SiteNav.astro';
+import SiteFooter from '../site/SiteFooter.astro';
+import PageHero from '../site/PageHero.astro';
+import SectionHead from '../site/SectionHead.astro';
+import Gallery from '../site/Gallery.astro';
+import type { Locale } from '../../i18n/home';
+import { development } from '../../i18n/development';
+import { ui } from '../../i18n/ui';
+import { pageUrl, rootPrefix } from '../../lib/site';
+import { richText } from '../../lib/text';
+import { expandSlides, type Slide } from '../../lib/slides';
+import en from '../../data/development.json';
+import fr from '../../data/fr/development.json';
+
+interface Props {
+  lang: Locale;
+}
+
+interface Link {
+  label: string;
+  href: string;
+}
+
+interface Project {
+  id: string;
+  name: string;
+  inNav?: boolean;
+  image?: string;
+  imageAlt?: string;
+  description?: string;
+  downloads?: Link[];
+  source?: Link;
+  galleryLabel?: string;
+  slides?: Slide[];
+}
+
+const { lang } = Astro.props;
+const t = development[lang];
+const u = ui[lang];
+const root = rootPrefix(lang);
+const path = 'development.html';
+const projects = (lang === 'fr' ? fr : en).projects as Project[];
+const heroImage = 'images/development/banner.webp';
+// Social networks do not all read WebP: the sharing image stays a JPEG.
+const shareImage = 'images/development/banner.jpg';
+
+const escape = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const external = (link: Link) =>
+  `<a href="${escape(link.href)}" target="_blank" rel="noopener noreferrer">${escape(link.label)}</a>`;
+
+// "Download the installer or portable version." with one link per download.
+const downloadSentence = (downloads: Link[] = []) => {
+  if (downloads.length === 0) return '';
+  const links = downloads.map(external);
+  const joined = links.length === 1 ? links[0] : `${links.slice(0, -1).join(', ')}${u.downloads.join}${links.at(-1)}`;
+  return `${u.downloads.before}${joined}${u.downloads.after}`;
+};
+const sourceSentence = (source?: Link) => (source ? `${u.source.before}${external(source)}${u.source.after}` : '');
+
+// "Upsilon.Apps.Tools." is shown dimmed, so that the tool's own name stands out.
+const splitName = (name: string) => {
+  const match = name.match(/^(.*\.)([^.]+)$/);
+  return match ? { prefix: match[1], base: match[2] } : { prefix: '', base: name };
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: t.meta.pageName,
+  url: pageUrl(lang, path),
+  ...(lang === 'fr' ? { inLanguage: 'fr' } : {}),
+  description: t.meta.pageDescription,
+  isPartOf: { '@type': 'WebSite', name: u.siteName, url: pageUrl(lang, '') },
+};
+
+const links = [
+  { href: './', label: u.home },
+  { href: '#upsilon-ecosystem', label: t.nav.upsilon },
+  { href: '#projects', label: t.nav.projects },
+];
+---
+<BaseLayout
+  lang={lang}
+  path={path}
+  title={t.meta.title}
+  description={t.meta.description}
+  ogImage={shareImage}
+  jsonLd={jsonLd}
+  preloadImage={heroImage}
+>
+  <SiteNav lang={lang} path={path} links={links} logoHref="./" skipTarget="intro" />
+  <PageHero
+    image={`${root}${heroImage}`}
+    imageAlt={t.hero.imageAlt}
+    kicker={t.hero.kicker}
+    title={t.hero.title}
+    lede={t.hero.lede}
+    focus="50% 45%"
+  >
+    <a class="btn primary" href="#upsilon-ecosystem">{t.nav.upsilon} ↓</a>
+    <a class="btn" href="#projects">{t.nav.projects} ↓</a>
+  </PageHero>
+
+  <main>
+    <section id="intro" class="intro">
+      <div class="prose reveal">
+        {t.intro.map((paragraph, index) => <p class:list={{ 'lead-in': index === 0 }}>{paragraph}</p>)}
+      </div>
+    </section>
+
+    <section id="upsilon-ecosystem">
+      <SectionHead number={1} title={t.upsilon.title} />
+      <figure class="wide-figure reveal">
+        <img
+          src={`${root}images/development/project-details-small.webp`}
+          alt={t.upsilon.imageAlt}
+          width="1680"
+          height="1002"
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+      <div class="prose reveal">
+        {t.upsilon.paragraphsHtml.map((paragraph) => <p set:html={paragraph} />)}
+      </div>
+    </section>
+
+    <section id="advantages">
+      <SectionHead number={2} title={t.advantages.title} />
+      <ol class="points reveal" style="--cols:3">
+        {t.advantages.items.map((item, index) => (
+          <li>
+            <span class="num">{String(index + 1).padStart(2, '0')}</span>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="projects">
+      <SectionHead number={3} title={t.projects.title} intro={t.projects.intro.join(' ')} />
+      <ul class="project-index reveal">
+        {projects
+          .filter((project) => project.inNav !== false)
+          .map((project) => <li><a href={`#${project.id}`}>→ {splitName(project.name).base}</a></li>)}
+      </ul>
+
+      {projects.map((project) => {
+        const name = splitName(project.name);
+        const slides = expandSlides(project.slides);
+        return (
+          <article id={project.id} class="project reveal">
+            <div>
+              <h3><span>{name.prefix}</span>{name.base}</h3>
+              <div class="prose">
+                {project.description && <p set:html={richText(project.description)} />}
+                {project.downloads && <p set:html={downloadSentence(project.downloads)} />}
+                {project.source && <p set:html={sourceSentence(project.source)} />}
+              </div>
+            </div>
+            {project.image && (
+              <figure class="shot">
+                <img src={project.image} alt={project.imageAlt ?? ''} loading="lazy" decoding="async" />
+              </figure>
+            )}
+            {slides.length > 0 && (
+              <Gallery
+                lang={lang}
+                id={`gallery-${project.id}`}
+                items={slides}
+                label={project.galleryLabel ?? project.name}
+                variant="shots"
+              />
+            )}
+          </article>
+        );
+      })}
+
+      <a class="back" href="./">{u.back}</a>
+    </section>
+  </main>
+  <SiteFooter lang={lang} />
+</BaseLayout>

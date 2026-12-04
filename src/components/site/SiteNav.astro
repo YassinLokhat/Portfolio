@@ -1,0 +1,39 @@
+---
+import type { Locale } from '../../i18n/home';
+import { ui } from '../../i18n/ui';
+import { switchHref } from '../../lib/site';
+
+interface Props {
+  lang: Locale;
+  /** Current page path, used for the language switch ('' for the homepage). */
+  path: string;
+  links: { href: string; label: string }[];
+  /** Where the logo leads: the top of the homepage, or the homepage from another page. */
+  logoHref: string;
+  /** Id of the first content block, for the skip link. */
+  skipTarget: string;
+}
+
+const { lang, path, links, logoHref, skipTarget } = Astro.props;
+const t = ui[lang];
+const otherHref = switchHref(lang, path);
+---
+<a class="skip" href={`#${skipTarget}`}>{t.skip}</a>
+<nav id="nav">
+  <a class="logo" href={logoHref}>yassin<span>.</span>lokhat</a>
+  <ul>
+    {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+  </ul>
+  <span class="lang" aria-label={t.language}>
+    {lang === 'en' ? <b aria-current="page">EN</b> : <a href={otherHref} hreflang="en" lang="en">EN</a>}
+    {' / '}
+    {lang === 'fr' ? <b aria-current="page">FR</b> : <a href={otherHref} hreflang="fr" lang="fr">FR</a>}
+  </span>
+</nav>
+
+<script>
+  const nav = document.getElementById('nav');
+  const update = () => nav?.classList.toggle('scrolled', window.scrollY > 40);
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+</script>
