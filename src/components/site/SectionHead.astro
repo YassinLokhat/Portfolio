@@ -1,0 +1,15 @@
+---
+interface Props {
+  number: number;
+  title: string;
+  intro?: string;
+}
+
+const { number, title, intro } = Astro.props;
+---
+<div class="sec-head reveal">
+  <span class="mono">{String(number).padStart(2, '0')}</span>
+  <h2>{title}</h2>
+  {intro && <p>{intro}</p>}
+  <slot />
+</div>

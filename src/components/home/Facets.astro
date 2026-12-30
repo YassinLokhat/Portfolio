@@ -1,0 +1,47 @@
+---
+import { home, type Locale } from '../../i18n/home';
+
+interface Props {
+  lang: Locale;
+  root: string;
+}
+
+const { lang, root } = Astro.props;
+const t = home[lang].facets;
+const s = home[lang].teachingSnippet;
+---
+<section id="services">
+  <div class="sec-head reveal"><span class="mono">01</span><h2>{t.title}</h2><p>{t.intro}</p></div>
+
+  {t.items.map((item) => (
+    <article class="facet reveal">
+      {'image' in item ? (
+        <div class="facet-media">
+          {/* focus: the point of the photo kept in view when the frame crops it, e.g. '50% 0%' for the top */}
+          <img
+            src={`${root}${item.image.src}`}
+            alt={item.image.alt}
+            loading="lazy"
+            decoding="async"
+            style={'focus' in item.image ? `--focus:${item.image.focus}` : undefined}
+          />
+        </div>
+      ) : (
+        <div class="facet-text-only" aria-hidden="true">
+          <div><span class="k">class</span> Teaching : ITransmission</div>
+          <div>{'{'}</div>
+          <div>&nbsp;&nbsp;{s.place} = <span class="s">"ISPM"</span>;</div>
+          <div>&nbsp;&nbsp;{s.since} = <span class="s">2026</span>;</div>
+          <div>&nbsp;&nbsp;{s.goal} = <span class="s">"{s.goalValue}"</span>;</div>
+          <div>{'}'}</div>
+        </div>
+      )}
+      <div>
+        <div class="mono"><b>//</b> {item.label}</div>
+        <h3>{item.title}</h3>
+        <p>{item.text}</p>
+        {'link' in item && <a class="more" href={`./${item.link.href}`}>{item.link.label}</a>}
+      </div>
+    </article>
+  ))}
+</section>

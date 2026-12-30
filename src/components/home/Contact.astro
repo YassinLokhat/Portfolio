@@ -1,0 +1,20 @@
+---
+import { home, contact, type Locale } from '../../i18n/home';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = home[lang].contact;
+---
+<section id="contact" class="contact">
+  <div class="sec-head reveal"><span class="mono">05</span><h2>{t.title}</h2></div>
+  <a class="big reveal" href={contact.mailto}>{contact.email.split('@')[0]}@<wbr />{contact.email.split('@')[1]}</a>
+  <div class="row reveal">
+    <a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+    <a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+  </div>
+</section>
+

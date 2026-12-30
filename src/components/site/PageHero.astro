@@ -1,0 +1,27 @@
+---
+interface Props {
+  /** Full-bleed background image, as a path relative to the page. */
+  image: string;
+  imageAlt: string;
+  kicker: string;
+  title: string;
+  lede?: string;
+  /** Short mono line under the title, such as a brand promise. */
+  tagline?: string;
+  /** CSS object-position of the image, to keep its subject visible. */
+  focus?: string;
+  id?: string;
+}
+
+const { image, imageAlt, kicker, title, lede, tagline, focus = '50% 50%', id = 'header' } = Astro.props;
+---
+<header class="hero page-hero" id={id}>
+  <img src={image} alt={imageAlt} fetchpriority="high" style={`object-position:${focus}`} />
+  <div class="hero-inner">
+    <div class="mono reveal-load d1"><b>//</b> {kicker}</div>
+    <h1 class="reveal-load d2">{title}</h1>
+    {tagline && <p class="tagline reveal-load d3">{tagline}</p>}
+    {lede && <p class="lede reveal-load d3">{lede}</p>}
+    {Astro.slots.has('default') && <div class="cta reveal-load d4"><slot /></div>}
+  </div>
+</header>

@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteNav from '../site/SiteNav.astro';
+import SiteFooter from '../site/SiteFooter.astro';
+import Hero from './Hero.astro';
+import Facets from './Facets.astro';
+import Projects from './Projects.astro';
+import Career from './Career.astro';
+import Testimonials from './Testimonials.astro';
+import Contact from './Contact.astro';
+import { home, contact, type Locale } from '../../i18n/home';
+import { SITE_URL, pageUrl, rootPrefix } from '../../lib/site';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = home[lang];
+const root = rootPrefix(lang);
+const heroImage = 'images/header-background.webp';
+// Social networks do not all read WebP: the sharing image stays a JPEG.
+const shareImage = 'images/header-background.jpg';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: t.meta.title, url: pageUrl(lang, '') },
+    {
+      '@type': 'Person',
+      name: 'Yassin Lokhat',
+      url: SITE_URL,
+      image: `${SITE_URL}${shareImage}`,
+      email: `mailto:${contact.email}`,
+      jobTitle: 'Technical Lead',
+      worksFor: { '@type': 'Organization', name: 'Astek Group' },
+      sameAs: [contact.linkedin, contact.github],
+      knowsAbout: ['.NET', 'C#', 'Software engineering', 'Origami'],
+      description: t.meta.description,
+    },
+  ],
+};
+
+const links = [
+  { href: '#services', label: t.nav.facets },
+  { href: '#projects', label: t.nav.projects },
+  { href: '#career', label: t.nav.career },
+  { href: '#contact', label: t.nav.contact },
+];
+---
+<BaseLayout
+  lang={lang}
+  path=""
+  title={t.meta.title}
+  description={t.meta.description}
+  ogImage={shareImage}
+  jsonLd={jsonLd}
+  preloadImage={heroImage}
+>
+  <SiteNav lang={lang} path="" links={links} logoHref="#header" skipTarget="services" />
+  <Hero lang={lang} root={root} />
+  <main>
+    <Facets lang={lang} root={root} />
+    <Projects lang={lang} />
+    <Career lang={lang} root={root} />
+    <Testimonials lang={lang} />
+    <Contact lang={lang} />
+  </main>
+  <SiteFooter lang={lang} />
+</BaseLayout>
